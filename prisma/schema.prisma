@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ContactChannel {
+  WHATSAPP
+  MANUAL
+  IMPORT
+}
+
+enum HistoryDirection {
+  INBOUND
+  OUTBOUND
+  INTERNAL
+}
+
+model Contact {
+  id        String           @id @default(cuid())
+  name      String
+  phone     String           @unique
+  tags      String[]         @default([])
+  channel   ContactChannel   @default(MANUAL)
+  notes     String?
+  history   ContactHistory[]
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  @@index([name])
+  @@index([createdAt])
+}
+
+model ContactHistory {
+  id        String           @id @default(cuid())
+  contactId String
+  direction HistoryDirection @default(INTERNAL)
+  content   String
+  metadata  Json?
+  createdAt DateTime         @default(now())
+  contact   Contact          @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@index([contactId, createdAt])
+}
+
+model ServicePrice {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  category    String?
+  unit        String   @default("unidade")
+  price       Decimal  @db.Decimal(12, 2)
+  currency    String   @default("BRL")
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([name])
+  @@index([active])
+}

@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+:root {
+  --background: oklch(0.975 0.012 87);
+  --foreground: oklch(0.22 0.025 145);
+  --paper: oklch(0.985 0.009 85);
+  --canvas: oklch(0.95 0.014 87);
+  --ink: oklch(0.22 0.025 145);
+  --muted: oklch(0.49 0.021 145);
+  --line: oklch(0.86 0.02 100);
+  --leaf: oklch(0.42 0.1 149);
+  --leaf-pale: oklch(0.91 0.055 145);
+  --sun-pale: oklch(0.94 0.06 86);
+  --sun-ink: oklch(0.42 0.075 72);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body), sans-serif;
+  overflow-x: hidden;
+}
+
+form > button {
+  width: 100%;
+  min-height: 2.75rem;
+  border-radius: 0.5rem;
+  background: var(--leaf);
+  padding: 0.625rem;
+  color: var(--paper);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+form > button:hover {
+  background: var(--ink);
+}
+
+button,
+a,
+input,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
