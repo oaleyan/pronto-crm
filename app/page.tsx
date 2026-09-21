@@ -124,7 +124,7 @@ export default function Home() {
 }
 
 function Brand() {
-  return <div className="flex items-center gap-3 px-2"><span className="grid size-9 place-items-center rounded-full bg-[var(--ink)] text-lg font-black text-[var(--paper)]">P</span><div><p className="font-display text-lg font-bold leading-none">Pronto</p><p className="mt-1 text-xs text-[var(--muted)]">seu atendimento em ordem</p></div></div>;
+  return <div className="flex items-center gap-3 px-2"><span className="grid size-9 place-items-center rounded-full bg-[var(--ink)] text-lg font-black text-[var(--paper)]">P</span><div><p className="font-display text-lg font-bold leading-none">Pronto</p><p className="mt-1 text-xs text-[var(--muted)]"></p></div></div>;
 }
 
 function Navigation({ view, setView, mobile = false }: { view: View; setView: (view: View) => void; mobile?: boolean }) {

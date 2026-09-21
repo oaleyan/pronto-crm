@@ -10,7 +10,7 @@ const body = Albert_Sans({
 const display = Bricolage_Grotesque({ variable: "--font-display", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "CRM Autônomo",
+  title: "Pronto CRM ",
   description: "CRM com WhatsApp, IA e tabela de preços.",
 };
 
