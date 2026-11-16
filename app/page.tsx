@@ -64,7 +64,7 @@ export default function Home() {
     const form = new FormData(formElement);
     const serviceData = {
       name: String(form.get("name") ?? ""),
-      category: String(form.get("category") ?? "") || null,
+      category: String(form.get("category") ?? "").trim() || undefined,
       price: String(form.get("price") ?? ""),
       unit: String(form.get("unit") ?? "") || "unidade",
     };
