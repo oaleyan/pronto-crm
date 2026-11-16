@@ -1,13 +1,13 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
-import { createHistorySchema } from "@/lib/validators";
+import { createHistorySchema, formatValidationError } from "@/lib/validators";
 
 type Context = { params: Promise<{ id: string }> };
 
 export async function POST(request: Request, { params }: Context) {
   const { id: contactId } = await params;
   const payload = createHistorySchema.safeParse(await request.json());
-  if (!payload.success) return Response.json({ error: payload.error.flatten() }, { status: 422 });
+  if (!payload.success) return Response.json({ error: formatValidationError(payload.error) }, { status: 422 });
 
   const contact = await prisma.contact.findUnique({ where: { id: contactId }, select: { id: true } });
   if (!contact) return Response.json({ error: "Contato não encontrado." }, { status: 404 });

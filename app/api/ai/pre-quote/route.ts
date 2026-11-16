@@ -1,10 +1,10 @@
 import OpenAI from "openai";
 import { prisma } from "@/lib/prisma";
-import { preQuoteSchema } from "@/lib/validators";
+import { formatValidationError, preQuoteSchema } from "@/lib/validators";
 
 export async function POST(request: Request) {
   const payload = preQuoteSchema.safeParse(await request.json());
-  if (!payload.success) return Response.json({ error: payload.error.flatten() }, { status: 422 });
+  if (!payload.success) return Response.json({ error: formatValidationError(payload.error) }, { status: 422 });
   if (!process.env.OPENAI_API_KEY) return Response.json({ error: "OPENAI_API_KEY não foi configurada." }, { status: 503 });
 
   const services = await prisma.servicePrice.findMany({ where: { active: true }, orderBy: { name: "asc" } });

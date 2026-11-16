@@ -20,7 +20,7 @@ enum HistoryDirection {
 }
 
 model Contact {
-  id        String           @id @default(cuid())
+  id        String           @id @default(cuid(2))
   name      String
   phone     String           @unique
   tags      String[]         @default([])
@@ -35,7 +35,7 @@ model Contact {
 }
 
 model ContactHistory {
-  id        String           @id @default(cuid())
+  id        String           @id @default(cuid(2))
   contactId String
   direction HistoryDirection @default(INTERNAL)
   content   String
@@ -47,7 +47,7 @@ model ContactHistory {
 }
 
 model ServicePrice {
-  id          String   @id @default(cuid())
+  id          String   @id @default(cuid(2))
   name        String
   description String?
   category    String?

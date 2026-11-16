@@ -1,9 +1,9 @@
 import { prisma } from "@/lib/prisma";
-import { sendWhatsAppSchema } from "@/lib/validators";
+import { formatValidationError, sendWhatsAppSchema } from "@/lib/validators";
 
 export async function POST(request: Request) {
   const payload = sendWhatsAppSchema.safeParse(await request.json());
-  if (!payload.success) return Response.json({ error: payload.error.flatten() }, { status: 422 });
+  if (!payload.success) return Response.json({ error: formatValidationError(payload.error) }, { status: 422 });
   if (!process.env.WHATSAPP_ACCESS_TOKEN || !process.env.WHATSAPP_PHONE_NUMBER_ID) {
     return Response.json({ error: "Credenciais do WhatsApp Cloud API não foram configuradas." }, { status: 503 });
   }

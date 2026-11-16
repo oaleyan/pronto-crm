@@ -1,13 +1,13 @@
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { updateServiceSchema } from "@/lib/validators";
+import { formatValidationError, updateServiceSchema } from "@/lib/validators";
 
 type Context = { params: Promise<{ id: string }> };
 
 export async function PATCH(request: NextRequest, { params }: Context) {
   const { id } = await params;
   const payload = updateServiceSchema.safeParse(await request.json());
-  if (!payload.success) return Response.json({ error: payload.error.flatten() }, { status: 422 });
+  if (!payload.success) return Response.json({ error: formatValidationError(payload.error) }, { status: 422 });
   try {
     return Response.json(await prisma.servicePrice.update({ where: { id }, data: payload.data }));
   } catch {

@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { updateContactSchema } from "@/lib/validators";
+import { formatValidationError, updateContactSchema } from "@/lib/validators";
 
 type Context = { params: Promise<{ id: string }> };
 
@@ -13,7 +13,7 @@ export async function GET(_request: NextRequest, { params }: Context) {
 export async function PATCH(request: NextRequest, { params }: Context) {
   const { id } = await params;
   const payload = updateContactSchema.safeParse(await request.json());
-  if (!payload.success) return Response.json({ error: payload.error.flatten() }, { status: 422 });
+  if (!payload.success) return Response.json({ error: formatValidationError(payload.error) }, { status: 422 });
   try {
     return Response.json(await prisma.contact.update({ where: { id }, data: payload.data }));
   } catch {

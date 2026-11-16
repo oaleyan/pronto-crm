@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { type SubmitEvent, useEffect, useMemo, useRef, useState } from "react";
 
 type History = { id: string; content: string; direction: "INBOUND" | "OUTBOUND" | "INTERNAL" };
 type Contact = { id: string; name: string; phone: string; tags: string[]; history: History[] };
@@ -44,7 +44,7 @@ export default function Home() {
     return () => window.clearTimeout(timeout);
   }, []);
 
-  async function submitContact(event: FormEvent<HTMLFormElement>) {
+  async function submitContact(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
@@ -58,7 +58,7 @@ export default function Home() {
     await loadData();
   }
 
-  async function submitService(event: FormEvent<HTMLFormElement>) {
+  async function submitService(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
@@ -79,7 +79,7 @@ export default function Home() {
     await loadData();
   }
 
-  async function submitQuote(event: FormEvent<HTMLFormElement>) {
+  async function submitQuote(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!selected) return setNotice("Selecione um contato antes de montar o pré-orçamento.");
     const form = new FormData(event.currentTarget);
@@ -135,7 +135,7 @@ function Notice({ children, action }: { children: React.ReactNode; action?: () =
   return <div className="mx-5 mt-5 flex items-start justify-between gap-3 rounded-lg border border-[var(--line)] bg-[var(--canvas)] px-4 py-3 text-sm sm:mx-8"><span className="min-w-0 leading-6">{children}</span>{action && <button onClick={action} className="min-h-11 shrink-0 px-2 font-bold text-[var(--leaf)]">Fechar</button>}</div>;
 }
 
-function Inbox({ contacts, selected, onSelect, onQuote }: { contacts: Contact[]; selected?: Contact; onSelect: (id: string) => void; onQuote: (event: FormEvent<HTMLFormElement>) => Promise<void> }) {
+function Inbox({ contacts, selected, onSelect, onQuote }: { contacts: Contact[]; selected?: Contact; onSelect: (id: string) => void; onQuote: (event: SubmitEvent<HTMLFormElement>) => Promise<void> }) {
   return <div className="grid flex-1 lg:grid-cols-[minmax(260px,330px)_minmax(0,1fr)]">
     <aside className="border-b border-[var(--line)] bg-[var(--canvas)] p-5 lg:border-r lg:border-b-0 sm:p-6">
       <p className="text-sm font-bold">Conversas</p><p className="mt-1 text-sm text-[var(--muted)]">{contacts.length} contato{contacts.length === 1 ? "" : "s"} salvo{contacts.length === 1 ? "" : "s"}</p>
@@ -145,15 +145,15 @@ function Inbox({ contacts, selected, onSelect, onQuote }: { contacts: Contact[];
   </div>;
 }
 
-function Clients({ contacts, onSubmit }: { contacts: Contact[]; onSubmit: (event: FormEvent<HTMLFormElement>) => Promise<void> }) {
+function Clients({ contacts, onSubmit }: { contacts: Contact[]; onSubmit: (event: SubmitEvent<HTMLFormElement>) => Promise<void> }) {
   return <div className="grid gap-8 p-5 sm:p-8 xl:grid-cols-[minmax(0,1fr)_320px]"><section className="min-w-0"><p className="text-sm font-bold">Base de contatos</p><p className="mt-1 text-sm text-[var(--muted)]">Clientes e pessoas que ainda estão decidindo.</p><div className="mt-7 divide-y divide-[var(--line)] border-y border-[var(--line)]">{contacts.length ? contacts.map((contact) => <article key={contact.id} className="flex flex-col items-start gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><h2 className="truncate font-semibold">{contact.name}</h2><p className="mt-1 text-sm text-[var(--muted)]">{contact.phone}</p></div><div className="flex flex-wrap gap-2 sm:justify-end">{contact.tags.map((tag) => <span key={tag} className="rounded-full bg-[var(--canvas)] px-2.5 py-1 text-xs font-bold text-[var(--muted)]">{tag}</span>)}</div></article>) : <Empty title="Nenhum cliente salvo ainda." />}</div></section><Form title="Novo contato" onSubmit={onSubmit}><Field label="Nome" name="name" placeholder="Ex.: Ana Oliveira" required /><Field label="WhatsApp" name="phone" placeholder="+5511999999999" required /><Field label="Marcadores" name="tags" placeholder="orçamento, pintura" /><button>Salvar contato</button></Form></div>;
 }
 
-function Prices({ services, onSubmit }: { services: Service[]; onSubmit: (event: FormEvent<HTMLFormElement>) => Promise<void> }) {
+function Prices({ services, onSubmit }: { services: Service[]; onSubmit: (event: SubmitEvent<HTMLFormElement>) => Promise<void> }) {
   return <div className="grid gap-8 p-5 sm:p-8 xl:grid-cols-[minmax(0,1fr)_320px]"><section className="min-w-0"><p className="text-sm font-bold">O que você oferece</p><p className="mt-1 max-w-2xl text-sm leading-6 text-[var(--muted)]">Esta é a única fonte que a IA consulta para montar pré-orçamentos.</p><div className="mt-7 divide-y divide-[var(--line)] border-y border-[var(--line)]">{services.length ? services.map((service) => <article key={service.id} className="flex flex-col items-start gap-2 py-5 sm:flex-row sm:items-center sm:justify-between sm:gap-4"><div className="min-w-0"><h2 className="truncate font-semibold">{service.name}</h2><p className="mt-1 text-sm text-[var(--muted)]">{service.category ?? "Serviço"} · por {service.unit}</p></div><p className="font-display text-xl font-bold sm:shrink-0">{new Intl.NumberFormat("pt-BR", { style: "currency", currency: service.currency }).format(Number(service.price))}</p></article>) : <Empty title="Sua tabela está vazia." />}</div></section><Form title="Adicionar serviço" onSubmit={onSubmit}><Field label="Serviço" name="name" placeholder="Pintura de quarto" required /><Field label="Categoria" name="category" placeholder="Pintura" /><Field label="Preço (R$)" name="price" type="number" step="0.01" placeholder="450,00" required /><Field label="Cobrado por" name="unit" placeholder="unidade" /><button>Salvar</button></Form></div>;
 }
 
-function Form({ title, onSubmit, children }: { title: string; onSubmit: (event: FormEvent<HTMLFormElement>) => Promise<void>; children: React.ReactNode }) { return <aside className="self-start rounded-xl bg-[var(--canvas)] p-5 xl:sticky xl:top-8"><p className="text-sm font-bold">{title}</p><form onSubmit={onSubmit} className="mt-5 space-y-4">{children}</form></aside>; }
+function Form({ title, onSubmit, children }: { title: string; onSubmit: (event: SubmitEvent<HTMLFormElement>) => Promise<void>; children: React.ReactNode }) { return <aside className="self-start rounded-xl bg-[var(--canvas)] p-5 xl:sticky xl:top-8"><p className="text-sm font-bold">{title}</p><form onSubmit={onSubmit} className="mt-5 space-y-4">{children}</form></aside>; }
 function Field({ label, name, ...props }: { label: string; name: string } & React.InputHTMLAttributes<HTMLInputElement>) { return <label className="block text-sm font-bold">{label}<input name={name} {...props} className="mt-1.5 min-h-11 w-full rounded-lg border border-[var(--line)] bg-[var(--paper)] px-3 py-2.5 text-base font-normal outline-none placeholder:text-[var(--muted)] focus:border-[var(--leaf)] sm:text-sm" /></label>; }
 function Empty({ title }: { title: string }) { return <p className="py-10 text-sm leading-6 text-[var(--muted)]">{title}</p>; }
 

@@ -1,9 +1,16 @@
 import { z } from "zod";
 
+export function formatValidationError(error: z.ZodError) {
+  return z.flattenError(error);
+}
+
 const phone = z
   .string()
   .trim()
   .regex(/^\+?[1-9]\d{7,14}$/, "Informe o telefone no padrão internacional, ex.: +5511999999999.");
+
+const legacyCuid = z.string().regex(/^c[a-z0-9]{24}$/, "Identificador inválido.");
+const entityId = z.union([z.cuid2(), legacyCuid]);
 
 export const createContactSchema = z.object({
   name: z.string().trim().min(2).max(120),
@@ -28,7 +35,7 @@ export const updateServiceSchema = createServiceSchema.partial();
 
 export const preQuoteSchema = z.object({
   message: z.string().trim().min(10).max(5000),
-  contactId: z.string().cuid().optional(),
+  contactId: entityId.optional(),
 });
 
 export const createHistorySchema = z.object({
@@ -38,6 +45,6 @@ export const createHistorySchema = z.object({
 });
 
 export const sendWhatsAppSchema = z.object({
-  contactId: z.string().cuid(),
+  contactId: entityId,
   message: z.string().trim().min(1).max(4096),
 });
