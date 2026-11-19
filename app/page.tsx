@@ -1,6 +1,7 @@
 "use client";
 
 import { type SubmitEvent, useEffect, useMemo, useRef, useState } from "react";
+import { logout } from "./logout-action";
 
 type History = { id: string; content: string; direction: "INBOUND" | "OUTBOUND" | "INTERNAL" };
 type Contact = { id: string; name: string; phone: string; tags: string[]; history: History[] };
@@ -97,7 +98,14 @@ export default function Home() {
         <aside className="hidden border-r border-[var(--line)] bg-[var(--canvas)] px-5 py-7 lg:flex lg:flex-col">
           <Brand />
           <Navigation view={view} setView={setView} />
-          <div className="mt-auto rounded-xl bg-[var(--sun-pale)] p-4">
+          <form action={logout} className="mt-auto">
+            <div>
+              <button className="min-h-11 w-full rounded-lg px-3 text-left text-sm font-semibold text-[var(--muted)] hover:bg-[var(--paper)] hover:text-[var(--ink)]">
+                Sair do CRM
+              </button>
+            </div>
+          </form>
+          <div className="mt-3 rounded-xl bg-[var(--sun-pale)] p-4">
             <p className="text-xs font-bold tracking-[0.12em] text-[var(--sun-ink)] uppercase">Assistente ativo</p>
             <p className="mt-2 text-sm leading-5">A IA prepara respostas e orçamentos. Você revisa antes de enviar.</p>
           </div>
@@ -117,7 +125,16 @@ export default function Home() {
           {view === "precos" && <Prices services={services} onSubmit={submitService} />}
         </section>
       </div>
-      <nav className="fixed inset-x-0 bottom-0 z-20 flex border-t border-[var(--line)] bg-[color-mix(in_oklab,var(--paper)_94%,transparent)] pb-[env(safe-area-inset-bottom)] backdrop-blur-sm lg:hidden"><Navigation view={view} setView={setView} mobile /></nav>
+      <nav className="fixed inset-x-0 bottom-0 z-20 flex border-t border-[var(--line)] bg-[color-mix(in_oklab,var(--paper)_94%,transparent)] pb-[env(safe-area-inset-bottom)] backdrop-blur-sm lg:hidden">
+        <Navigation view={view} setView={setView} mobile />
+        <form action={logout} className="flex">
+          <div className="flex">
+            <button className="min-h-16 px-4 text-xs font-bold text-[var(--muted)] hover:text-[var(--ink)]">
+              Sair
+            </button>
+          </div>
+        </form>
+      </nav>
       {savedService && <ServiceSavedModal service={savedService} onClose={() => setSavedService(null)} />}
     </main>
   );
